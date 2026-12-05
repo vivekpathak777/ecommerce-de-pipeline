@@ -1,307 +1,255 @@
-# 🛒 EcomKart | End-to-End Data Engineering & Analytics Pipeline
 
-### 🚀 Databricks • PySpark • Delta Lake • dbt • Apache Airflow • Power BI
+# 🛒 EcomKart | End-to-End E-Commerce Data Engineering Pipeline
 
-An end-to-end e-commerce data engineering project that transforms raw CSV datasets into analytics-ready business insights using a **Medallion Architecture (Bronze → Silver → Gold)**.
+An end-to-end data engineering project demonstrating incremental data ingestion, data transformation, workflow orchestration, data quality validation, and business intelligence using a modern data stack.
 
-The project demonstrates batch ingestion, distributed data processing, SQL-based transformations, data quality testing, workflow orchestration, and business intelligence reporting.
-
-**🔗 [GitHub Repository](https://github.com/vivekpathak777/ecommerce-de-pipeline)**
+Built using **Databricks, Apache Spark, Delta Lake, dbt Cloud, Apache Airflow, Python, SQL, Power BI, and GitHub**.
 
 ---
 
-## 🏗️ 1. Project Architecture
-
-![EcomKart Data Engineering Architecture](architecture.png)
-
-### 🔄 Data Flow
-
-```text
-🛒 Synthetic E-Commerce Data
-          |
-          v
-📁 CSV Files (Customers, Products, Orders, Payments)
-          |
-          v
-☁️ Databricks Unity Catalog Volume
-          |
-          v
-🥉 BRONZE LAYER
-   PySpark Raw Data Ingestion
-   Delta Lake Tables
-          |
-          v
-🥈 SILVER LAYER
-   Data Cleaning & Validation
-   Type Casting & Deduplication
-          |
-          v
-🥇 GOLD LAYER
-   dbt SQL Models
-   Fact Tables & Aggregations
-   Data Quality Tests
-          |
-          v
-📊 POWER BI
-   Interactive Sales Analytics Dashboard
-```
-
-**⚙️ Orchestration:** Apache Airflow triggers the Databricks Bronze/Silver job, waits for completion, and then triggers the dbt Cloud Gold transformation job.
-
----
-
-## 🎯 2. Business Problem
-
-E-commerce businesses generate data from customers, orders, products, and payments.
-
-Raw data alone is not suitable for reliable business reporting. It must be ingested, cleaned, validated, transformed, and made available for analysis.
-
-### 💡 Our Solution
-
-EcomKart implements a lakehouse-based data pipeline that:
-
-- 📥 Ingests raw e-commerce CSV files.
-- 🧹 Cleans and standardizes data using PySpark.
-- 🗄️ Stores data in Delta Lake tables.
-- 🔗 Creates analytical models using dbt.
-- 🧪 Validates data quality.
-- ⚙️ Orchestrates processing using Apache Airflow.
-- 📊 Visualizes business performance in Power BI.
-
----
-
-## 🛠️ 3. Technology Stack
+## 🛠️ Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| 🐍 Python | Synthetic data generation and API orchestration |
-| ⚡ PySpark | Distributed data transformations |
-| 🧱 Databricks | Lakehouse processing platform |
-| 🗄️ Delta Lake | Reliable table storage |
-| 🔐 Unity Catalog | Catalog, schema and Volume management |
-| 🔶 dbt | SQL modeling, lineage and data quality tests |
-| 🌬️ Apache Airflow | Workflow orchestration |
-| 📊 Power BI | Business intelligence dashboard |
-| 🐙 GitHub | Version control and documentation |
-| 💻 GitHub Codespaces | Cloud-based development environment |
+| Python | Synthetic data generation |
+| Databricks | Data ingestion and transformation |
+| PySpark | Data cleaning and processing |
+| Unity Catalog | Data governance and storage |
+| Delta Lake | Incremental ingestion and schema evolution |
+| dbt Cloud | Gold layer transformation and testing |
+| Apache Airflow | End-to-end workflow orchestration |
+| Power BI | Business intelligence and reporting |
+| GitHub | Version control |
+| GitHub Codespaces | Airflow execution environment |
 
 ---
 
-## 📁 4. Dataset
+## 🏗️ Project Architecture
 
-Four synthetic datasets represent a simplified e-commerce system.
-
-| Dataset | Description |
-|---|---|
-| 👥 `customers.csv` | Customer IDs, names, cities and emails |
-| 📦 `products.csv` | Product details, categories and prices |
-| 🛍️ `orders.csv` | Order details, quantities and statuses |
-| 💳 `payments.csv` | Payment transactions, methods and statuses |
-
-The source data was generated using `scripts/generate_data.py`.
-
-Initial CSV files were uploaded manually to a Databricks Unity Catalog Volume.
-
----
-
-## 🥉 5. Bronze Layer — Raw Data Ingestion
-
-**Notebook:** `databricks/01_bronze_ingestion.py`
-
-The Bronze layer reads CSV files from a Unity Catalog Volume and stores them as managed Delta tables.
-
-### Key Operations
-
-- Read raw CSV files using PySpark.
-- Preserve source columns as strings.
-- Create managed Delta tables.
-- Verify ingested record counts.
-
-**Bronze tables:**
+![Project Architecture](architecture.png)
 
 ```text
-demo_ecommerce.ecomm_bronze.customers
-demo_ecommerce.ecomm_bronze.products
-demo_ecommerce.ecomm_bronze.orders
-demo_ecommerce.ecomm_bronze.payments
+Python Synthetic Data Generator
+              |
+              v
+Databricks Unity Catalog Volume
+     Historical + New CSV Batches
+              |
+              v
+       BRONZE LAYER
+   Incremental Delta MERGE
+              |
+              v
+       SILVER LAYER
+   PySpark Transformations
+     Data Quality Checks
+              |
+              v
+        GOLD LAYER
+     dbt SQL Models & Tests
+              |
+              v
+      POWER BI DASHBOARD
+
+ Apache Airflow orchestrates
+ the Databricks and dbt jobs.
 ```
 
-The current implementation uses full-table overwrite rather than incremental ingestion.
+---
+
+## 🎯 Business Use Case
+
+EcomKart is a fictional e-commerce platform that generates customer, product, order, and payment data.
+
+The objective is to build a repeatable data pipeline that processes newly arriving business transactions while preserving historical data and delivering analytics-ready datasets.
+
+The project simulates incoming source-system data using Python and Databricks Unity Catalog Volumes.
 
 ---
 
-## 🥈 6. Silver Layer — Data Cleaning
+## 📂 Source Data
 
-**Notebook:** `databricks/02_silver_transformation.py`
+The initial historical dataset consists of:
 
-The Silver layer transforms raw Bronze records into cleaned, structured datasets.
+| Dataset | Initial Records | Records per New Batch |
+|---|---:|---:|
+| Customers | 100 | 10 |
+| Products | 50 | 5 |
+| Orders | 500 | 50 |
+| Payments | 500 | 50 |
 
-### Transformations
-
-- 🔢 Convert IDs and numeric fields to appropriate data types.
-- 📅 Standardize date columns.
-- 🧹 Trim text fields and normalize emails.
-- 🚫 Filter invalid records.
-- 🔍 Deduplicate records using business identifiers.
-- ⏱️ Add processing timestamps.
-- 🔗 Validate relationships across datasets.
-
-Silver tables are rebuilt from the complete Bronze datasets.
+Each new batch contains unique identifiers and maintains relationships between customers, products, orders, and payments.
 
 ---
 
-## 🥇 7. Gold Layer — dbt Transformations
+## 🔄 Incremental Data Generation
 
-The Gold layer uses dbt SQL models to create business-ready datasets.
+The `00_generate_daily_data` notebook simulates the arrival of new business transactions.
 
-### 📌 `fct_sales`
+Key features:
 
-Combines order, product, and payment information.
+- Dynamic primary key generation
+- Unique timestamp-based batch folders
+- Preservation of previously generated CSV files
+- Referential integrity between datasets
+- Batch completion using a `_SUCCESS` marker
+- Batch generation timestamps in Indian Standard Time (IST)
 
-Includes:
+Each new generator execution produces 50 additional orders along with related customer, product, and payment records.
 
-- Order and customer identifiers
-- Product and category
-- Order quantity and price
-- Order and payment statuses
-- Calculated revenue
+---
 
-### 📌 `monthly_sales`
+## 🥉 Bronze Layer — Incremental Ingestion
 
-Aggregates sales into monthly business metrics.
+Implemented using PySpark and Delta Lake.
 
-Includes:
+- Reads historical and newly generated CSV files
+- Preserves raw source data
+- Discovers completed incoming batches
+- Validates primary keys
+- Uses insert-only Delta MERGE
+- Preserves historical records
+- Prevents duplicate ingestion during batch reprocessing
+- Accommodates schema evolution
 
-- Sales month
-- Total orders
-- Completed orders
-- Total revenue
+Reprocessing the same completed batch does not introduce duplicate records, demonstrating idempotent ingestion.
 
-### 🧪 dbt Data Quality Tests
+---
 
-The project implements:
+## 🥈 Silver Layer — Data Cleaning and Transformation
 
-| Test | Purpose |
+Implemented using PySpark.
+
+Transformations include:
+
+- Data type conversion
+- String cleaning and standardization
+- Null-value handling
+- Duplicate removal
+- Order and payment status validation
+- Referential integrity checks
+- Processing timestamp generation
+- IST batch timestamp conversion
+
+The Silver layer rebuilds clean datasets from the complete Bronze tables.
+
+This project uses a hybrid processing approach: incremental Bronze ingestion and full-refresh Silver transformations.
+
+---
+
+## 🥇 Gold Layer — dbt Cloud
+
+The Gold layer transforms cleaned Silver data into business-ready analytical tables.
+
+### Gold Models
+
+| Model | Description |
 |---|---|
-| `unique` | Verify unique identifiers |
-| `not_null` | Validate required fields |
-| `relationships` | Validate foreign-key relationships |
+| `fct_sales` | Order-level sales, product, payment, revenue, and batch timestamp information |
+| `monthly_sales` | Monthly aggregated business performance metrics |
 
-### 🔗 dbt Lineage
+### Data Quality Testing
 
-![dbt Model Lineage](dbt_lineage.png)
+dbt tests validate data uniqueness, mandatory fields, and other configured data quality rules.
 
-The lineage graph shows dependencies between Silver sources, `fct_sales`, and `monthly_sales`.
+```bash
+dbt build --select +monthly_sales
+```
+
+### dbt Data Lineage
+
+![dbt Lineage](dbt_lineage.png)
 
 ---
 
-## 🌬️ 8. Apache Airflow Orchestration
+## 🌬️ Workflow Orchestration — Apache Airflow
 
-**DAG:** `dags/ecommerce_pipeline.py`
+Apache Airflow orchestrates the complete data processing workflow using REST APIs.
 
-Airflow coordinates Databricks and dbt Cloud through their APIs.
+### Airflow DAG
+
+`ecommerce_end_to_end_pipeline`
 
 ### Execution Flow
 
 ```text
-          ▶️ Manual DAG Trigger
-                    |
-                    v
-          run_databricks_etl
-                    |
-           Databricks Job API
-                    |
-           Bronze → Silver
-                    |
-             Success Check
-                    |
-                    v
-              run_dbt_gold
-                    |
-             dbt Cloud API
-                    |
-         Gold Models + dbt Tests
-                    |
-             Success Check
-                    |
-                    v
-          ✅ Pipeline Completed
+Trigger Airflow DAG
+        |
+        v
+run_databricks_etl
+        |
+        |-- Generate New CSV Batch
+        |-- Bronze Incremental Ingestion
+        |-- Silver Transformation
+        |
+        v
+run_dbt_gold
+        |
+        |-- Build Gold Models
+        |-- Execute Data Quality Tests
+        |
+        v
+Power BI Manual Refresh
 ```
 
-### ⚙️ Airflow Features
+The dbt task executes only after the Databricks job completes successfully.
 
-- Task dependencies
-- API-based job triggering
-- Remote job status polling
-- Retry configuration
-- Execution timeouts
-- Task logs and monitoring
+Credentials are managed using Airflow Connections rather than hardcoded in DAG source code.
 
-### 📸 Successful Airflow Execution
+### Successful Airflow Execution
 
-![Successful Airflow DAG](airflow_success.png)
-
-**Validated execution:** Both orchestration tasks completed successfully in approximately **3 minutes and 5 seconds**.
-
-The DAG is manually triggered in the current implementation.
+![Airflow Execution](airflow_success.png)
 
 ---
 
-## 📊 9. Power BI — EcomKart Sales Dashboard
+## 📊 Power BI Dashboard
 
-Power BI connects to the Databricks SQL Warehouse and imports the Gold tables.
+Power BI connects directly to the Databricks Gold layer using Import mode.
 
-### 📈 Dashboard Preview
+The dashboard visualizes:
 
-![EcomKart Power BI Dashboard](powerbi_dashboard.png)
+- Total Revenue
+- Total Orders
+- Completed Orders
+- Order Completion Rate
+- Average Order Value
+- Monthly Revenue Trends
+- Revenue by Product Category
+- Top 5 Products by Revenue
+- Revenue by Payment Method
+- Latest Batch Orders
+- Latest Batch Timestamp (IST)
 
-### Business KPIs
+After successful pipeline execution, refreshing Power BI reflects newly processed business transactions.
 
-| KPI | Observed Value |
-|---|---:|
-| 💰 Total Revenue | $11.09M |
-| 🛍️ Total Orders | 500 |
-| ✅ Completed Orders | 144 |
-| 📊 Order Completion Rate | 28.80% |
-| 💵 Average Order Value | 77.04K |
-
-*Values reflect the demonstration dataset at the time of dashboard creation. Currency presentation follows the Power BI report configuration.*
-
-### Dashboard Visualizations
-
-- 📅 Monthly Revenue Trend
-- 💳 Revenue by Payment Method
-- 🏷️ Revenue by Product Category
-- 🏆 Top 5 Products by Revenue
-- 📌 Business KPI Cards
-
-Power BI uses Import mode, so a dataset refresh is required to retrieve updated Databricks data.
+![Power BI Dashboard](powerbi_dashboard.png)
 
 ---
 
-## 📂 10. Repository Structure
+## 📈 Incremental Pipeline Results
+
+The pipeline successfully processed multiple new batches while preserving historical records.
+
+| Business Metric | Initial | Updated |
+|---|---:|---:|
+| Total Orders | 500 | 650 |
+| Total Revenue | $11.09M | $14.92M |
+| Completed Orders | 144 | 192 |
+
+The results demonstrate the flow of newly generated transactions from raw CSV files through the Medallion Architecture into the reporting layer.
+
+All business data is synthetic and intended for demonstration purposes.
+
+---
+
+## 📁 Repository Structure
 
 ```text
 ecommerce-de-pipeline/
 │
-│   ├── architecture.png
-│   ├── airflow_success.png
-│   ├── dbt_lineage.png
-│   └── powerbi_dashboard.png
-│
 ├── dags/
 │   ├── ecommerce_pipeline.py
 │   └── hello_airflow.py
-│
-├── databricks/
-│   ├── 01_bronze_ingestion.py
-│   └── 02_silver_transformation.py
-│
-├── models/
-│   ├── fct_sales.sql
-│   ├── monthly_sales.sql
-│   ├── schema.yml
-│   └── sources.yml
 │
 ├── data/
 │   ├── customers.csv
@@ -309,67 +257,115 @@ ecommerce-de-pipeline/
 │   ├── orders.csv
 │   └── payments.csv
 │
+├── databricks/
+│   ├── 00_generate_daily_data.ipynb
+│   ├── 01_bronze_ingestion.ipynb
+│   └── 02_silver_transformation.ipynb
+│
+├── models/
+│   ├── fct_sales.sql
+│   ├── monthly_sales.sql
+│   ├── schema.yml
+│   └── sources.yml
+│
 ├── scripts/
-│   └── generate_data.py
+│   ├── generate_data.py
+│   └── start_airflow.sh
 │
 ├── dbt_project.yml
+├── demo_ecommerce.pbix
+├── architecture.png
+├── airflow_success.png
+├── dbt_lineage.png
+├── powerbi_dashboard.png
 ├── .gitignore
 └── README.md
 ```
 
-The structure above highlights the main project files and intended screenshot. The repository may also contain standard dbt directories and configuration files.
+---
+
+## 🚀 Running the Pipeline
+
+1. Configure the Databricks catalog, schemas, and Unity Catalog Volume.
+2. Load the initial historical CSV files and initialize Bronze tables.
+3. Import the Databricks notebooks and configure the job dependencies.
+4. Configure the dbt deployment environment and Gold transformation job.
+5. Configure the Databricks and dbt API connections in Airflow.
+6. Start Airflow using the reusable startup script:
+
+```bash
+bash scripts/start_airflow.sh
+```
+
+7. Trigger the `ecommerce_end_to_end_pipeline` DAG.
+8. Monitor the Databricks and dbt tasks.
+9. Refresh the Power BI dashboard to visualize updated metrics.
+
+### Schema Migration
+
+For existing Delta tables, the batch timestamp column and required timestamp features were enabled using the following one-time SQL commands:
+
+```sql
+ALTER TABLE demo_ecommerce.ecomm_bronze.orders
+ADD COLUMNS (batch_generated_at STRING);
+
+ALTER TABLE demo_ecommerce.ecomm_silver.orders
+SET TBLPROPERTIES (
+    'delta.feature.timestampNtz' = 'supported'
+);
+
+ALTER TABLE demo_ecommerce.ecomm_gold_ecomm_gold.fct_sales
+SET TBLPROPERTIES (
+    'delta.feature.timestampNtz' = 'supported'
+);
+```
+
+Historical records without batch timestamps retain NULL values.
 
 ---
 
-## 🚀 11. How to Run the Project
+## 🧠 Key Data Engineering Concepts Demonstrated
 
-### Prerequisites
-
-- Databricks workspace and SQL Warehouse
-- Unity Catalog access
-- dbt project and execution environment
-- Apache Airflow
-- Python dependencies
-- Power BI Desktop
-
-### Execution Steps
-
-1. Generate synthetic datasets using the Python generator.
-2. Upload the CSV files to the configured Databricks Volume.
-3. Configure Bronze and Silver Databricks notebooks.
-4. Configure dbt models and data quality tests.
-5. Create a Databricks job for Bronze and Silver processing.
-6. Configure a dbt deployment job or equivalent dbt execution.
-7. Set up Airflow connections for Databricks and dbt.
-8. Update environment-specific account and job IDs in the Airflow DAG.
-9. Trigger `ecommerce_end_to_end_pipeline`.
-10. Verify successful execution and refresh Power BI.
-
-**🔐 Security:** API tokens and credentials are managed outside source control. Never commit credentials, Airflow metadata databases or virtual environments to GitHub.
+- ETL and ELT
+- Medallion Architecture
+- Incremental Batch Ingestion
+- Delta Lake MERGE
+- Idempotency
+- Schema Evolution
+- Primary and Foreign Key Relationships
+- Data Quality Testing
+- Data Lineage
+- Workflow Orchestration
+- REST API Integration
+- Credential Management
+- Data Freshness Monitoring
+- Version Control
+- Business Intelligence
 
 ---
 
-## 🔮 12. Future Improvements
+## 🔮 Future Enhancements
 
-- 🔄 Incremental Bronze ingestion using Delta MERGE
-- ☁️ Automated file ingestion from object storage
-- 📅 Scheduled Airflow executions
-- 🔔 Failure notifications and alerting
-- 📈 Incremental dbt models
-- 🧪 Automated CI/CD checks
-- 📊 Automated Power BI refresh
-- 🏭 Production-grade deployment and monitoring
+- External source ingestion using AWS S3 or cloud object storage
+- Databricks Auto Loader
+- Incremental Silver and Gold transformations
+- Persistent batch ingestion tracking
+- Retry-safe data generation
+- Automated daily scheduling
+- Pipeline monitoring and failure notifications
+- Automated Power BI Service refresh
+- CI/CD using GitHub Actions
 
 ---
 
-## 🏆 13. Project Outcome
+## 👨‍💻 Author
 
-Successfully designed, implemented and tested a manually triggered end-to-end batch data engineering pipeline.
+**Vivek Pathak**
 
-The project demonstrates practical experience in:
+A hands-on data engineering portfolio project demonstrating the complete journey from raw data ingestion to actionable business insights.
 
-**Data ingestion • PySpark transformations • Delta Lake • Medallion Architecture • dbt modeling • Data quality • REST API orchestration • Airflow • Power BI • GitHub**
+[LinkedIn](https://www.linkedin.com/in/vivek-pathak-4b1540202/)
 
-### ⭐ Thank you for exploring EcomKart!
+---
 
-*From raw e-commerce data to business-ready analytics.*
+⭐ If you found this project useful, feel free to star the repository!

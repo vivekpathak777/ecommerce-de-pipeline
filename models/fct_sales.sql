@@ -25,6 +25,7 @@ SELECT
     o.customer_id,
     o.product_id,
     o.order_date,
+    o.batch_generated_at,  -- New IST batch timestamp
     o.quantity,
     o.status AS order_status,
     p.product_name,
